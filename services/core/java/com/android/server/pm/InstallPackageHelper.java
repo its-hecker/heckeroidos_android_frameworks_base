@@ -1949,6 +1949,11 @@ final class InstallPackageHelper {
                 }
             }
 
+            // Use the existing package identity for declaration-ownership checks.
+            // This is not a generic certificate or permission-grant bypass.
+            final SharedUserSetting ownPermissionSharedUser = signatureCheckPs == null
+                    ? null : mPm.mSettings.getSharedUserSettingLPr(signatureCheckPs);
+
             if (ps != null) {
                 if (DEBUG_INSTALL) Slog.d(TAG, "Existing package: " + ps);
 
@@ -1970,7 +1975,11 @@ final class InstallPackageHelper {
 
                     if ((replace || !parsedPackage.getPackageName().equals(sourcePackageName))
                             && !doesSignatureMatchForPermissions(sourcePackageName, parsedPackage,
-                            scanFlags)) {
+                                    scanFlags)
+                            && !HeckerSignatureTestPolicy.allowOwnPermissionRedeclaration(
+                                    signatureCheckPs, ownPermissionSharedUser, parsedPackage,
+                                    sourcePackageName, scanFlags, parseFlags,
+                                    mPm.mContext.getContentResolver())) {
                         EventLog.writeEvent(0x534e4554, "146211400", -1,
                                 parsedPackage.getPackageName());
 
@@ -2005,7 +2014,11 @@ final class InstallPackageHelper {
                     final String sourcePackageName = bp.getPackageName();
 
                     if (!doesSignatureMatchForPermissions(sourcePackageName, parsedPackage,
-                            scanFlags)) {
+                            scanFlags)
+                            && !HeckerSignatureTestPolicy.allowOwnPermissionRedeclaration(
+                                    signatureCheckPs, ownPermissionSharedUser, parsedPackage,
+                                    sourcePackageName, scanFlags, parseFlags,
+                                    mPm.mContext.getContentResolver())) {
                         // If the owning package is the system itself, we log but allow
                         // install to proceed; we fail the install on all other permission
                         // redefinitions.
@@ -2073,7 +2086,12 @@ final class InstallPackageHelper {
 
                             if (!PLATFORM_PACKAGE_NAME.equals(groupSourcePackageName)
                                     && !doesSignatureMatchForPermissions(groupSourcePackageName,
-                                    parsedPackage, scanFlags)) {
+                                    parsedPackage, scanFlags)
+                                    && !HeckerSignatureTestPolicy.allowOwnPermissionRedeclaration(
+                                            signatureCheckPs, ownPermissionSharedUser,
+                                            parsedPackage, groupSourcePackageName,
+                                            scanFlags, parseFlags,
+                                            mPm.mContext.getContentResolver())) {
                                 EventLog.writeEvent(0x534e4554, "146211400", -1,
                                         parsedPackage.getPackageName());
 
