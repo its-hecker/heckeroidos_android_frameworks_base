@@ -9128,6 +9128,14 @@ public final class Settings {
                 "lock_screen_allow_private_notifications";
 
         /**
+         * Gesture mode for lockscreen quick affordance shortcuts.
+         * 0 = press and hold (default), 1 = single tap, 2 = jelly swipe.
+         * @hide
+         */
+        public static final String KEYGUARD_AFFORDANCE_SINGLE_TAP =
+                "keyguard_affordance_single_tap";
+
+        /**
          * When set by a user, allows notification remote input atop a securely locked screen
          * without having to unlock
          * @hide
