@@ -842,6 +842,8 @@ public class WindowManagerService extends IWindowManager.Stub
                 Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE);
         private final Uri mImmersiveModeConfirmationsUri =
                 Settings.Secure.getUriFor(Settings.Secure.IMMERSIVE_MODE_CONFIRMATIONS);
+        private final Uri mDialogBounceAnimationUri =
+                Settings.System.getUriFor(Settings.System.DIALOG_BOUNCE_ANIMATION);
         private final Uri mDisableSecureWindowsUri =
                 Settings.Secure.getUriFor(Settings.Secure.DISABLE_SECURE_WINDOWS);
         private final Uri mMagnifyImeEnabledUri = Settings.Secure.getUriFor(
@@ -875,6 +877,8 @@ public class WindowManagerService extends IWindowManager.Stub
             resolver.registerContentObserver(mAnimationDurationScaleUri, false, this,
                     UserHandle.USER_ALL);
             resolver.registerContentObserver(mImmersiveModeConfirmationsUri, false, this,
+                    UserHandle.USER_ALL);
+            resolver.registerContentObserver(mDialogBounceAnimationUri, false, this,
                     UserHandle.USER_ALL);
             resolver.registerContentObserver(mDisableSecureWindowsUri, false, this,
                     UserHandle.USER_ALL);
@@ -936,6 +940,11 @@ public class WindowManagerService extends IWindowManager.Stub
                 return;
             }
 
+            if (mDialogBounceAnimationUri.equals(uri)) {
+                updateDialogBounceEnabled();
+                return;
+            }
+
             if (mDisableSecureWindowsUri.equals(uri)) {
                 updateDisableSecureWindows();
                 return;
@@ -970,6 +979,15 @@ public class WindowManagerService extends IWindowManager.Stub
             updateMaximumObscuringOpacityForTouch();
             updateDisableSecureWindows();
             updateMagnifyIme();
+            updateDialogBounceEnabled();
+        }
+
+        void updateDialogBounceEnabled() {
+            synchronized (mGlobalLock) {
+                mDialogBounceEnabled = Settings.System.getIntForUser(
+                        mContext.getContentResolver(), Settings.System.DIALOG_BOUNCE_ANIMATION,
+                        1, mCurrentUserId) != 0;
+            }
         }
 
         void updateMaximumObscuringOpacityForTouch() {
@@ -1284,6 +1302,9 @@ public class WindowManagerService extends IWindowManager.Stub
     private final ScreenRecordingCallbackController mScreenRecordingCallbackController;
 
     private volatile boolean mDisableSecureWindows = false;
+
+    @GuardedBy("mGlobalLock")
+    boolean mDialogBounceEnabled = true;
 
     /** Creates an instance of the WindowManagerService for the system server. */
     public static WindowManagerService main(@NonNull final Context context,
@@ -4188,6 +4209,7 @@ public class WindowManagerService extends IWindowManager.Stub
             // This call is crucial on user switch to ensure the Magnify IME state
             // is correctly re-evaluated and applied for the new user.
             mSettingsObserver.updateMagnifyIme();
+            mSettingsObserver.updateDialogBounceEnabled();
         }
     }
 

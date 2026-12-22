@@ -281,6 +281,7 @@ public class SystemSettingsValidators {
         VALIDATORS.put(System.CV_ENABLED, new InclusiveIntegerRangeValidator(0, 1));
         VALIDATORS.put(System.CV_DYNAMIC_ENABLED, new InclusiveIntegerRangeValidator(0, 1));
         VALIDATORS.put(System.DIALOG_BLUR_ENABLED, BOOLEAN_VALIDATOR);
+        VALIDATORS.put(System.DIALOG_BOUNCE_ANIMATION, BOOLEAN_VALIDATOR);
         VALIDATORS.put(System.TOAST_BLUR_ENABLED, BOOLEAN_VALIDATOR);
         VALIDATORS.put(System.POWER_MENU_BLUR_ENABLED, BOOLEAN_VALIDATOR);
         VALIDATORS.put(
