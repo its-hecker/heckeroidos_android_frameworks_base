@@ -39,7 +39,7 @@ class ButtonBezelEffect @Inject constructor(
 ) : CoreStartable, CommandQueue.Callbacks, WakefulnessLifecycle.Observer,
     ConfigurationController.ConfigurationListener, UserTracker.Callback {
 
-    private data class Placement(val left: Boolean, val bias: Float)
+    private data class Placement(val left: Boolean, val bias: Float, val gapDp: Int = 0)
 
     private val active = mutableMapOf<Int, ButtonBezelView>()
     private var wakingDevice: Int? = null
@@ -57,7 +57,8 @@ class ButtonBezelEffect @Inject constructor(
         background.post {
             val resolver = context.contentResolver
             for (key in listOf(Secure.BUTTON_BEZEL_ENABLED, Secure.POWER_BEZEL_ON_LEFT,
-                    Secure.POWER_BEZEL_VERTICAL_POSITION)) {
+                    Secure.POWER_BEZEL_VERTICAL_POSITION, Secure.VOLUME_BEZEL_VERTICAL_POSITION,
+                    Secure.VOLUME_BEZEL_GAP)) {
                 resolver.registerContentObserver(
                     Secure.getUriFor(key), false, observer, UserHandle.USER_ALL
                 )
@@ -82,7 +83,7 @@ class ButtonBezelEffect @Inject constructor(
         val resolver = context.contentResolver
         fun get(key: String, default: Int) = Secure.getIntForUser(resolver, key, default, user)
 
-        val enabled = get(Secure.BUTTON_BEZEL_ENABLED, 1) != 0
+        val enabled = get(Secure.BUTTON_BEZEL_ENABLED, 0) != 0
         val powerPlacement = Placement(
             get(Secure.POWER_BEZEL_ON_LEFT, 0) != 0,
             get(Secure.POWER_BEZEL_VERTICAL_POSITION, 40).coerceIn(0, 100) / 100f,
@@ -91,7 +92,8 @@ class ButtonBezelEffect @Inject constructor(
             LineageSettings.Secure.getIntForUser(
                 resolver, LineageSettings.Secure.VOLUME_PANEL_ON_LEFT, 0, user
             ) != 0,
-            0.5f,
+            get(Secure.VOLUME_BEZEL_VERTICAL_POSITION, 50).coerceIn(0, 100) / 100f,
+            get(Secure.VOLUME_BEZEL_GAP, 0).coerceIn(0, 100),
         )
         main.post {
             if (user != users.userId) return@post
@@ -147,7 +149,9 @@ class ButtonBezelEffect @Inject constructor(
         val view = active[key] ?: ButtonBezelView(context, deviceId) {
             active.remove(key)?.let { windows.removeView(it) }
         }.also {
-            windows.addView(it, it.layoutFor(physicalKey, placement.left, placement.bias))
+            windows.addView(
+                it, it.layoutFor(physicalKey, placement.left, placement.bias, placement.gapDp)
+            )
             active[key] = it
         }
         view.press()

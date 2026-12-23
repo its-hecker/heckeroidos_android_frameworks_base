@@ -13012,6 +13012,13 @@ public final class Settings {
          */
         public static final String POWER_BEZEL_VERTICAL_POSITION = "power_bezel_vertical_position";
 
+        /** @hide */
+        public static final String VOLUME_BEZEL_VERTICAL_POSITION =
+                "volume_bezel_vertical_position";
+
+        /** @hide */
+        public static final String VOLUME_BEZEL_GAP = "volume_bezel_gap";
+
         /**
          * What behavior should be invoked when the volume hush gesture is triggered
          * One of VOLUME_HUSH_OFF, VOLUME_HUSH_VIBRATE, VOLUME_HUSH_MUTE.
