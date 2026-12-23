@@ -12995,6 +12995,24 @@ public final class Settings {
         public static final String VOLUME_DIALOG_DISMISS_TIMEOUT = "volume_dialog_dismiss_timeout";
 
         /**
+         * Show edge feedback on physical power and volume key presses.
+         * @hide
+         */
+        public static final String BUTTON_BEZEL_ENABLED = "button_bezel_enabled";
+
+        /**
+         * Place power key feedback on the left edge.
+         * @hide
+         */
+        public static final String POWER_BEZEL_ON_LEFT = "power_bezel_on_left";
+
+        /**
+         * Power key feedback position from top (0) to bottom (100).
+         * @hide
+         */
+        public static final String POWER_BEZEL_VERTICAL_POSITION = "power_bezel_vertical_position";
+
+        /**
          * What behavior should be invoked when the volume hush gesture is triggered
          * One of VOLUME_HUSH_OFF, VOLUME_HUSH_VIBRATE, VOLUME_HUSH_MUTE.
          *
