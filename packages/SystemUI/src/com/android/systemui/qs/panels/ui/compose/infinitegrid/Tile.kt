@@ -28,6 +28,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.Orientation
@@ -67,6 +68,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.trace
 import com.android.app.tracing.coroutines.launchTraced as launch
 import com.android.compose.animation.Expandable
@@ -227,8 +229,18 @@ fun ContentScope.Tile(
                 modifier =
                     modifier
                         .then(surfaceRevealModifier)
+                        .border(
+                            width = com.android.systemui.hecker.HeckerTerminalTheme.BorderWidth,
+                            color =
+                                if (uiState.visualState == STATE_ACTIVE && !(!iconOnly && isDualTarget)) {
+                                    com.android.systemui.hecker.HeckerTerminalTheme.accent()
+                                } else {
+                                    com.android.systemui.hecker.HeckerTerminalTheme.border()
+                                },
+                            shape = tileShape,
+                        )
                         .borderOnFocus(
-                            color = MaterialTheme.colorScheme.secondary,
+                            color = com.android.systemui.hecker.HeckerTerminalTheme.accent(),
                             tileShape.topEnd,
                         )
                         .sysuiResTag("tile_expandable")
@@ -528,11 +540,11 @@ private object TileDefaults {
     @ReadOnlyComposable
     fun activeTileColors(): TileColors =
         TileColors(
-            background = MaterialTheme.colorScheme.primary,
-            iconBackground = MaterialTheme.colorScheme.primary,
-            label = MaterialTheme.colorScheme.onPrimary,
-            secondaryLabel = MaterialTheme.colorScheme.onPrimary,
-            icon = MaterialTheme.colorScheme.onPrimary,
+            background = com.android.systemui.hecker.HeckerTerminalTheme.accent(),
+            iconBackground = com.android.systemui.hecker.HeckerTerminalTheme.accent(),
+            label = com.android.systemui.hecker.HeckerTerminalTheme.onAccent(),
+            secondaryLabel = com.android.systemui.hecker.HeckerTerminalTheme.onAccent().copy(alpha = 0.8f),
+            icon = com.android.systemui.hecker.HeckerTerminalTheme.onAccent(),
         )
 
     /** An active tile with dual target only show the active color on the icon */
@@ -540,40 +552,40 @@ private object TileDefaults {
     @ReadOnlyComposable
     fun activeDualTargetTileColors(): TileColors =
         TileColors(
-            background = LocalAndroidColorScheme.current.surfaceEffect1,
-            iconBackground = MaterialTheme.colorScheme.primary,
-            label = MaterialTheme.colorScheme.onSurface,
-            secondaryLabel = MaterialTheme.colorScheme.onSurface,
-            icon = MaterialTheme.colorScheme.onPrimary,
+            background = com.android.systemui.hecker.HeckerTerminalTheme.card(),
+            iconBackground = com.android.systemui.hecker.HeckerTerminalTheme.accent(),
+            label = com.android.systemui.hecker.HeckerTerminalTheme.foreground(),
+            secondaryLabel = com.android.systemui.hecker.HeckerTerminalTheme.accent(),
+            icon = com.android.systemui.hecker.HeckerTerminalTheme.onAccent(),
         )
 
     @Composable
     @ReadOnlyComposable
     fun inactiveDualTargetTileColors(): TileColors =
         TileColors(
-            background = LocalAndroidColorScheme.current.surfaceEffect1,
-            iconBackground = LocalAndroidColorScheme.current.surfaceEffect2,
-            label = MaterialTheme.colorScheme.onSurface,
-            secondaryLabel = MaterialTheme.colorScheme.onSurface,
-            icon = MaterialTheme.colorScheme.onSurface,
+            background = com.android.systemui.hecker.HeckerTerminalTheme.card(),
+            iconBackground = com.android.systemui.hecker.HeckerTerminalTheme.iconBackground(),
+            label = com.android.systemui.hecker.HeckerTerminalTheme.foreground(),
+            secondaryLabel = com.android.systemui.hecker.HeckerTerminalTheme.secondary(),
+            icon = com.android.systemui.hecker.HeckerTerminalTheme.foreground(),
         )
 
     @Composable
     @ReadOnlyComposable
     fun inactiveTileColors(): TileColors =
         TileColors(
-            background = LocalAndroidColorScheme.current.surfaceEffect1,
+            background = com.android.systemui.hecker.HeckerTerminalTheme.card(),
             iconBackground = Color.Transparent,
-            label = MaterialTheme.colorScheme.onSurface,
-            secondaryLabel = MaterialTheme.colorScheme.onSurface,
-            icon = MaterialTheme.colorScheme.onSurface,
+            label = com.android.systemui.hecker.HeckerTerminalTheme.foreground(),
+            secondaryLabel = com.android.systemui.hecker.HeckerTerminalTheme.secondary(),
+            icon = com.android.systemui.hecker.HeckerTerminalTheme.foreground(),
         )
 
     @Composable
     @ReadOnlyComposable
     fun unavailableTileColors(): TileColors {
-        val surfaceColor = MaterialTheme.colorScheme.surface.copy(alpha = .18f)
-        val onSurfaceVariantColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .38f)
+        val surfaceColor = com.android.systemui.hecker.HeckerTerminalTheme.card().copy(alpha = .5f)
+        val onSurfaceVariantColor = com.android.systemui.hecker.HeckerTerminalTheme.secondary().copy(alpha = .45f)
         return TileColors(
             background = surfaceColor,
             iconBackground = surfaceColor,
@@ -608,20 +620,13 @@ private object TileDefaults {
     }
 
     @Composable
-    fun iconRadius(uiState: TileUiState): Dp {
-        return when (uiState.visualState) {
-            STATE_ACTIVE -> ActiveIconCornerRadius
-            STATE_INACTIVE -> InactiveIconCornerRadius
-            else -> InactiveIconCornerRadius
-        }
-    }
+    fun iconRadius(uiState: TileUiState): Dp = 12.dp
 
     @Composable
     fun tileRadius(uiState: TileUiState): Dp {
         return when (uiState.visualState) {
-            STATE_ACTIVE -> ActiveTileCornerRadius
-            STATE_INACTIVE -> InactiveTileCornerRadius
-            else -> InactiveTileCornerRadius
+            STATE_ACTIVE -> com.android.systemui.hecker.HeckerTerminalTheme.TileActiveRadius
+            else -> com.android.systemui.hecker.HeckerTerminalTheme.TileInactiveRadius
         }
     }
 
