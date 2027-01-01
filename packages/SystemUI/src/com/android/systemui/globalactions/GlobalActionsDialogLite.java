@@ -680,7 +680,8 @@ public class GlobalActionsDialogLite implements DialogInterface.OnDismissListene
         WindowManager.LayoutParams attrs = dialog.getWindow().getAttributes();
         attrs.setTitle("GlobalActionsDialogLite");
         attrs.layoutInDisplayCutoutMode = LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
-        if (isVolumeAndPowerBlurEnabled() && mTranslucentPowerMenu) {
+        if (isVolumeAndPowerBlurEnabled() && mTranslucentPowerMenu
+                && isPowerMenuBlurEnabled(mContext)) {
             attrs.flags |= WindowManager.LayoutParams.FLAG_BLUR_BEHIND;
             attrs.setBlurBehindRadius(mContext.getResources().getDimensionPixelSize(
                     com.android.systemui.res.R.dimen.global_actions_blur_radius));
@@ -694,6 +695,17 @@ public class GlobalActionsDialogLite implements DialogInterface.OnDismissListene
         mWindowManagerFuncs.onGlobalActionsShown();
 
         rescheduleBurnInTimeout(mGlobalActionDialogTimeout);
+    }
+
+    private static boolean isPowerMenuBlurEnabled(Context context) {
+        final boolean defaultSupported = SystemProperties.getBoolean(
+                "ro.surface_flinger.supports_background_blur", false);
+        final int defaultDisabled = SystemProperties.getBoolean(
+                "ro.custom.blur.enable", defaultSupported) ? 0 : 1;
+        return Settings.Global.getInt(context.getContentResolver(),
+                Settings.Global.DISABLE_WINDOW_BLURS, defaultDisabled) == 0
+                && Settings.System.getIntForUser(context.getContentResolver(),
+                Settings.System.POWER_MENU_BLUR_ENABLED, 1, UserHandle.USER_CURRENT) != 0;
     }
 
     private boolean shouldShowAction(Action action) {

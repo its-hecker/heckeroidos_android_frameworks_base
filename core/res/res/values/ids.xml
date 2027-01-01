@@ -296,4 +296,7 @@
 
   <!-- View tag associating a view with its id for widget metrics. -->
   <item type="id" name="remoteViewsMetricsId" />
+
+  <!-- View tag marking dialogs whose blur is managed outside AxDialogBlurController. -->
+  <item type="id" name="ax_dialog_blur_owned" />
 </resources>
