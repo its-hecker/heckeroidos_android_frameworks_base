@@ -250,8 +250,10 @@ public final class AxDialogBlurController {
 
     private void readSettings() {
         mCustomizationState = mCustomization.getState();
+        final boolean defaultSupported = SystemProperties.getBoolean(
+                "ro.surface_flinger.supports_background_blur", true);
         final int defaultDisabled =
-                SystemProperties.getBoolean("ro.custom.blur.enable", true) ? 0 : 1;
+                SystemProperties.getBoolean("ro.custom.blur.enable", defaultSupported) ? 0 : 1;
         final boolean enabled = mCrossWindowBlurEnabled
                 && Settings.Global.getInt(mResolver, Settings.Global.DISABLE_WINDOW_BLURS,
                         defaultDisabled) == 0

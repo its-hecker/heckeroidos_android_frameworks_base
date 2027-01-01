@@ -80,6 +80,8 @@ public final class BackgroundBlurDrawable extends Drawable {
     private float mLiquidBevelWidth;
     private float mLiquidChroma;
     private float mLiquidEdgePower;
+    private boolean mApplyRenderNodeAlpha;
+    private float mRenderNodeAlpha = 1f;
     private int mAlpha = 255;
 
     // Do not update from UiThread. This holds the latest position for this drawable. It is used
@@ -170,6 +172,20 @@ public final class BackgroundBlurDrawable extends Drawable {
     public void setBlurRadius(int blurRadius) {
         if (mBlurRadius != blurRadius) {
             mBlurRadius = blurRadius;
+            invalidateSelf();
+            mAggregator.onBlurDrawableUpdated(this);
+        }
+    }
+
+    /** @hide */
+    public static boolean supportsRenderNodeAlpha() {
+        return true;
+    }
+
+    /** @hide */
+    public void setApplyRenderNodeAlpha(boolean apply) {
+        if (mApplyRenderNodeAlpha != apply) {
+            mApplyRenderNodeAlpha = apply;
             invalidateSelf();
             mAggregator.onBlurDrawableUpdated(this);
         }
@@ -546,9 +562,13 @@ public final class BackgroundBlurDrawable extends Drawable {
         public final float edgePower;
         public final float alpha;
         public final Rect rect;
+        private final boolean mApplyRenderNodeAlpha;
+        private final float mRenderNodeAlpha;
 
         BlurRegion(BackgroundBlurDrawable drawable) {
             alpha = drawable.mAlpha / 255f;
+            mApplyRenderNodeAlpha = drawable.mApplyRenderNodeAlpha;
+            mRenderNodeAlpha = drawable.mRenderNodeAlpha;
             blurRadius = drawable.mBlurRadius;
             cornerRadiusTLX = drawable.mCornerRadiusTLX;
             cornerRadiusTLY = drawable.mCornerRadiusTLY;
@@ -568,10 +588,14 @@ public final class BackgroundBlurDrawable extends Drawable {
         /**
          * Serializes this class into a float array that's more JNI friendly.
          */
+        private float getEffectiveAlpha() {
+            return mApplyRenderNodeAlpha ? alpha * mRenderNodeAlpha : alpha;
+        }
+
         float[] toFloatArray() {
             final float[] floatArray = new float[18];
             floatArray[0] = blurRadius;
-            floatArray[1] = alpha;
+            floatArray[1] = getEffectiveAlpha();
             floatArray[2] = rect.left;
             floatArray[3] = rect.top;
             floatArray[4] = rect.right;
