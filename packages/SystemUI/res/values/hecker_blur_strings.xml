@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Blur QS tile -->
+    <string name="quick_settings_blur_label">Blur</string>
+    <string name="quick_settings_blur_strength_title">Blur strength</string>
+    <string name="quick_settings_blur_strength_value"><xliff:g id="percent" example="23">%1$d</xliff:g>%%</string>
+    <string name="quick_settings_blur_reset">Reset</string>
+    <string name="quick_settings_blur_turn_on">Turn on</string>
+    <string name="quick_settings_blur_turn_off">Turn off</string>
+</resources>
