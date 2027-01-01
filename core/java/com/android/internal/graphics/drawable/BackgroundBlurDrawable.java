@@ -35,6 +35,8 @@ import android.graphics.Xfermode;
 import android.graphics.drawable.Drawable;
 import android.util.ArraySet;
 import android.util.Log;
+
+import java.util.LinkedHashSet;
 import android.util.LongSparseArray;
 import android.view.ViewRootImpl;
 import android.view.ViewTreeObserver;
@@ -284,7 +286,7 @@ public final class BackgroundBlurDrawable extends Drawable {
     public static final class Aggregator {
         private final Object mRtLock = new Object();
         // Maintains a list of all *visible* blur drawables. Confined to  UI thread
-        private final ArraySet<BackgroundBlurDrawable> mDrawables = new ArraySet();
+        private final LinkedHashSet<BackgroundBlurDrawable> mDrawables = new LinkedHashSet<>();
         @GuardedBy("mRtLock")
         private final LongSparseArray<ArraySet<Runnable>> mFrameRtUpdates = new LongSparseArray();
         private long mLastFrameNumber = 0;
@@ -418,8 +420,9 @@ public final class BackgroundBlurDrawable extends Drawable {
         public BlurRegion[] getBlurRegionsCopyForRT() {
             if (mHasUiUpdates) {
                 mTmpBlurRegionsForFrame = new BlurRegion[mDrawables.size()];
-                for (int i = 0; i < mDrawables.size(); i++) {
-                    mTmpBlurRegionsForFrame[i] = new BlurRegion(mDrawables.valueAt(i));
+                int i = 0;
+                for (BackgroundBlurDrawable drawable : mDrawables) {
+                    mTmpBlurRegionsForFrame[i++] = new BlurRegion(drawable);
                 }
                 mHasUiUpdates = false;
             }
